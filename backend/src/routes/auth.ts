@@ -270,6 +270,26 @@ router.post("/login", withTimeout(async (req: Request, res: Response) => {
     }
     console.log("[10] Password valid, proceeding...");
 
+    // 2FA disabled: issue JWT token directly after password check
+    const token = jwt.sign(
+      { sub: user.id, role: user.role },
+      process.env.JWT_SECRET || "devsecret",
+      { expiresIn: "7d" }
+    );
+
+    return res.json({
+      message: "Login successful",
+      user: {
+        id: user.id,
+        First_Name: user.First_Name,
+        Last_Name: user.Last_Name,
+        Email: user.Email,
+        role: user.role,
+      },
+      token,
+    });
+
+    /* --- 2FA Email Verification (commented out) ---
     // If verification code is provided, verify it
     if (sanitizedVerificationCode) {
       const storedData = verificationCodes.get(sanitizedEmail);
@@ -349,6 +369,7 @@ router.post("/login", withTimeout(async (req: Request, res: Response) => {
         token,
       });
     }
+    --- End 2FA Email Verification --- */
 
   } catch (e) {
     console.error('Login error:', e);
