@@ -2,6 +2,8 @@
 
 An academic scheduling and course management platform with role-based dashboards (Students, Faculty, and Load Committee), real-time collaboration, AI-assisted scheduling, and a companion Flutter application.
 
+**Live Demo:** https://smart-schedule-theta.vercel.app
+
 ---
 
 ## Features
