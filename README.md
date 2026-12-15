@@ -1,141 +1,138 @@
-# SmartSchedule – Setup & Run Guide
+# SmartSchedule
 
-This README was auto-generated from the uploaded archive.
+An academic scheduling and course management platform with role-based dashboards (Students, Faculty, and Load Committee), real-time collaboration, AI-assisted scheduling, and a companion Flutter application.
 
-## Repository Layout (selected)
+---
 
-```
-SmartSchedule-1/.env
-SmartSchedule-1/LoginReg.html
-SmartSchedule-1/StudentHP.html
-SmartSchedule-1/Students.html
-SmartSchedule-1/assets/css/bootstrap.min.css
-SmartSchedule-1/assets/css/dashboard.css
-SmartSchedule-1/assets/css/style.css
-SmartSchedule-1/assets/js/Sschedule.js
-SmartSchedule-1/assets/js/bootstrap.bundle.min.js
-SmartSchedule-1/assets/js/elective-form.js
-SmartSchedule-1/assets/js/irregulars.js
-SmartSchedule-1/assets/js/main.js
-SmartSchedule-1/assets/js/notifications.js
-SmartSchedule-1/assets/js/rules.js
-SmartSchedule-1/backend/src/app.ts
-SmartSchedule-1/backend/src/config/index.ts
-SmartSchedule-1/backend/src/db/connection.ts
-SmartSchedule-1/backend/src/db/database.ts
-SmartSchedule-1/backend/src/db/models/Course.ts
-SmartSchedule-1/backend/src/db/models/Deadlines.ts
-SmartSchedule-1/backend/src/db/models/Level.ts
-SmartSchedule-1/backend/src/db/models/Notification.ts
-SmartSchedule-1/backend/src/db/models/Rule.ts
-SmartSchedule-1/backend/src/db/models/Schedule.ts
-SmartSchedule-1/backend/src/db/models/Section.ts
-SmartSchedule-1/backend/src/db/models/Student.ts
-SmartSchedule-1/backend/src/db/models/User.ts
-SmartSchedule-1/backend/src/gemini/geminiClient.ts
-SmartSchedule-1/backend/src/routes/Sschedule.ts
-SmartSchedule-1/backend/src/routes/auth.ts
-SmartSchedule-1/backend/src/routes/deadlineRoutes.ts
-SmartSchedule-1/backend/src/routes/elective.routes.ts
-SmartSchedule-1/backend/src/routes/irregularRoutes.ts
-SmartSchedule-1/backend/src/routes/notificationRoutes.ts
-SmartSchedule-1/backend/src/routes/ruleRoutes.ts
-SmartSchedule-1/backend/src/routes/schedule.ts
-SmartSchedule-1/backend/src/routes/studentRoutes.ts
-SmartSchedule-1/backend/src/services/scheduleValidator.ts
-SmartSchedule-1/backend/src/services/scheduler.ts
-SmartSchedule-1/backend/tsconfig.json
-SmartSchedule-1/css/dashboard.css
-SmartSchedule-1/index.html
-SmartSchedule-1/package-lock.json
-SmartSchedule-1/package.json
-SmartSchedule-1/rules.html
+## Features
+
+- **Role-Based Dashboards**: Separate views for Students (`StudentHP.html`), Faculty (`FacultyHP.html`), and Load Committee (`LoadCommitteeHP.html`), plus authentication (`LoginReg.html`).
+- **Course & Section Management**: Manage courses, sections, levels, external courses, and scheduling rules (`course-management.html`, `rules.html`, `external-courses.html`).
+- **Electives & Irregular Students**: Handle student/faculty elective preferences (`faculty-electives.html`) and irregular student schedules (`irregulars.html`).
+- **Real-Time Collaboration & Notifications**: Live collaboration powered by Yjs (`y-websocket`) and WebSockets, plus version history (`version-history.html`) and feedback (`feedback.html`).
+- **AI & Document Processing**: Schedule validation/generation using Google Gemini (`@google/generative-ai`), PDF parsing (`pdf-parse`), and OCR (`tesseract.js`).
+- **Cross-Platform Flutter App**: Companion mobile/desktop client in `smart_schedule/`.
+
+---
+
+## Tech Stack
+
+- **Backend**: Node.js (≥ 18), Express 5, TypeScript, Mongoose / MongoDB, JWT, Nodemailer
+- **Real-Time**: `ws`, `yjs`, `y-websocket`, `y-protocols`
+- **Web Frontend**: HTML, CSS, Bootstrap, Vanilla JavaScript (served directly by Express)
+- **Mobile / Cross-Platform**: Flutter (`smart_schedule/`, Dart SDK `^3.10.0`)
+- **Deployment**: Vercel-ready (`vercel.json`, `api/[...path].ts`, see [VERCEL_DEPLOY.md](./VERCEL_DEPLOY.md))
+
+---
+
+## Project Structure
+
+```text
+SmartSchedule/
+├── api/                    # Vercel serverless entrypoint ([...path].ts)
+├── assets/                 # Frontend CSS, JS services, and vendor bundles
+├── backend/
+│   ├── src/
+│   │   ├── app.ts          # Express app (API routes + static frontend)
+│   │   ├── config/         # Environment & app configuration
+│   │   ├── db/             # MongoDB connection & Mongoose models
+│   │   ├── gemini/         # Gemini AI integration
+│   │   ├── routes/         # REST API routes
+│   │   ├── services/       # Scheduler & validation services
+│   │   ├── collaboration-server.ts
+│   │   └── websocket-server.ts
+│   └── tsconfig.json
+├── smart_schedule/         # Flutter application
+├── *.html                  # Web pages (index.html, LoginReg.html, dashboards, etc.)
+├── package.json
+└── vercel.json
 ```
 
-**Top-level entries:** SmartSchedule-1
-
-## Tech Stack (auto-detected)
-
-- Node.js/JavaScript project detected
-- Likely Express/Node backend present
+---
 
 ## Getting Started
 
 ### Prerequisites
-- Node.js ≥ 18 and npm (or pnpm/yarn)
 
-**Backend**:
+- **Node.js** ≥ 18 and **npm**
+- **MongoDB** (local instance or MongoDB Atlas connection URI)
+- **Flutter SDK** (optional, only if running the `smart_schedule/` app)
+
+### 1. Clone & Install
 
 ```bash
-cd SmartSchedule-1
+git clone https://github.com/CQ-MAX2/SmartSchedule.git
+cd SmartSchedule
 npm install
 ```
 
-### Run in Development
+### 2. Environment Variables
 
-**Backend**:
+Create a `.env` file in the project root:
 
-```bash
-cd SmartSchedule-1
-npm run dev
-```
-
-### Common Ports Detected
-4000
-
-## Environment Variables
-
-No .env.example found; variables inferred by static scan below.
-
-**Variables referenced in code (scan):**
-- GEMINI_API_KEY
-- JWT_SECRET
-- MONGODB_URI
-- MONGO_URI
-- PORT
-
-Create a `.env` file in each service (root/backend/frontend as appropriate). Example:
 ```ini
-# Server
 PORT=4000
 MONGODB_URI=mongodb://localhost:27017/SmartScheduleDB
 JWT_SECRET=change_me
-CORS_ORIGIN=http://localhost:3000
-
-# Frontend
-VITE_API_BASE=http://localhost:4000
-NEXT_PUBLIC_API_BASE=http://localhost:4000
+GEMINI_API_KEY=your_gemini_api_key
 ```
-> Adjust names based on your actual code and any `.env.example` files.
 
-## Build & Production
+> Depending on your setup, you may also configure `MONGO_URI` or email credentials if using Nodemailer.
 
-**Backend**:
+### 3. Run in Development
+
+Start the main Express server (serves both `/api/*` and the web frontend):
 
 ```bash
-cd SmartSchedule-1
+npm run dev
+```
+
+Or run the main server together with the real-time collaboration server:
+
+```bash
+npm run dev:all
+```
+
+Available npm scripts:
+
+| Script | Description |
+| :--- | :--- |
+| `npm run dev` | Run Express backend (`backend/src/app.ts`) with `nodemon` + `tsx` |
+| `npm run dev:collab` | Run Yjs collaboration server (`backend/src/collaboration-server.ts`) |
+| `npm run dev:ws` | Run WebSocket server (`backend/src/websocket-server.ts`) |
+| `npm run dev:all` | Run `dev` and `dev:collab` concurrently |
+| `npm run check` | Type-check TypeScript (`tsc --noEmit`) |
+| `npm run build` | Compile TypeScript (`tsc -p backend/tsconfig.json`) |
+| `npm start` | Run compiled production server (`node backend/dist/app.js`) |
+
+Default server port: **`4000`** (`http://localhost:4000`).
+
+---
+
+## Running the Flutter App
+
+```bash
+cd smart_schedule
+flutter pub get
+flutter run
+```
+
+---
+
+## Production & Deployment
+
+Build and start locally:
+
+```bash
 npm run build
 npm start
 ```
 
-- Build script not detected for frontend.
+For deploying to Vercel, refer to [VERCEL_DEPLOY.md](./VERCEL_DEPLOY.md).
+
+---
 
 ## Demo Credentials (for local testing)
 
 - **sch@gmail.com** / **1234**
 - **444200112@student.ksu.edu.sa** / **1234**
-If you have a seed script, run it (e.g., `npm run seed`) to create demo users.
-
-## Useful Scripts (auto-detected)
-
-### Root
-- (none)
-### Backend
-- `dev` → nodemon --watch backend/src --exec tsx backend/src/app.ts
-- `build` → tsc
-- `start` → node dist/app.js
-- `check` → tsc --noEmit
-### Frontend
-- (none)
-
-
